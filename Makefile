@@ -19,7 +19,7 @@ CHECK_LIBS := $(shell pkg-config --libs check 2>/dev/null || echo "-lcheck -lm -
 
 VALGRIND_FLAGS := --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exitcode=1
 
-.PHONY: all run test valgrind docs compile_commands clean
+.PHONY: all run test sanitize valgrind docs compile_commands clean
 
 all: $(TARGET)
 
@@ -44,6 +44,14 @@ $(TEST_TARGET): $(CORE_OBJS) $(TEST_SRCS) | $(BUILD_DIR)
 
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
+
+sanitize: | $(BUILD_DIR)
+	@if [ -z "$(TEST_SRCS)" ]; then \
+		echo "Nenhum arquivo de teste encontrado em tests/."; \
+		exit 1; \
+	fi
+	$(CC) $(CFLAGS) -fsanitize=address,undefined $(CHECK_CFLAGS) $(CORE_SRCS) $(TEST_SRCS) -o $(BUILD_DIR)/test_asan $(CHECK_LIBS)
+	CK_FORK=no ./$(BUILD_DIR)/test_asan
 
 valgrind:
 	@if [ -n "$(TEST_SRCS)" ]; then \
