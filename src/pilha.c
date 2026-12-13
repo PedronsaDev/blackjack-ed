@@ -1,4 +1,4 @@
-#include "../include/pilha.h"
+#include "pilha.h"
 
 #include <limits.h>
 #include <stdbool.h>
