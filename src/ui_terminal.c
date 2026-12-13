@@ -304,6 +304,11 @@ void ui_terminal_desenhar_mesa(const Jogo *j) {
     printf("\n");
 }
 
+static void limpar_tela(void) {
+    printf("\033[2J\033[H");
+    fflush(stdout);
+}
+
 void ui_terminal_executar(Jogo *j) {
     if (j == NULL) {
         return;
@@ -311,15 +316,25 @@ void ui_terminal_executar(Jogo *j) {
 
     bool rodando = true;
     bool eof = false;
-
-    printf(COR_AMARELO COR_NEGRITO "\nBem-vindo ao Blackjack!\n" COR_RESET);
+    char aviso[TAM_BUFFER_ENTRADA] = "Bem-vindo ao Blackjack!";
+    bool aviso_erro = false;
 
     while (rodando && !eof) {
         EstadoJogo estado = jogo_estado(j);
 
-        if (estado == ESTADO_APOSTA) {
-            ui_terminal_desenhar_mesa(j);
+        limpar_tela();
+        ui_terminal_desenhar_mesa(j);
 
+        if (aviso[0] != '\0') {
+            printf("%s%s%s\n\n",
+                   aviso_erro ? COR_VERMELHO : COR_AMARELO COR_NEGRITO,
+                   aviso,
+                   COR_RESET);
+            aviso[0] = '\0';
+            aviso_erro = false;
+        }
+
+        if (estado == ESTADO_APOSTA) {
             if (jogo_saldo(j) <= 0) {
                 printf(COR_VERMELHO "Seu saldo chegou a $0. Fim de jogo!\n" COR_RESET);
                 break;
@@ -329,7 +344,8 @@ void ui_terminal_executar(Jogo *j) {
             printf("Digite sua aposta (1 a %d) ou 0 para sair.\n", jogo_saldo(j));
             if (!ler_inteiro("Aposta: $", &aposta, &eof)) {
                 if (!eof) {
-                    printf(COR_VERMELHO "Entrada invalida. Informe um numero inteiro.\n" COR_RESET);
+                    snprintf(aviso, sizeof(aviso), "Entrada invalida. Informe um numero inteiro.");
+                    aviso_erro = true;
                 }
                 continue;
             }
@@ -340,12 +356,12 @@ void ui_terminal_executar(Jogo *j) {
             }
 
             if (!jogo_apostar(j, aposta)) {
-                printf(COR_VERMELHO "Aposta invalida. Escolha um valor entre 1 e %d.\n" COR_RESET,
-                       jogo_saldo(j));
+                snprintf(aviso, sizeof(aviso),
+                         "Aposta invalida. Escolha um valor entre 1 e %d.",
+                         jogo_saldo(j));
+                aviso_erro = true;
             }
         } else if (estado == ESTADO_TURNO_JOGADOR) {
-            ui_terminal_desenhar_mesa(j);
-
             printf("Acoes: [H] Hit | [S] Stand");
             if (jogo_pode_double(j)) {
                 printf(" | [D] Double");
@@ -358,7 +374,8 @@ void ui_terminal_executar(Jogo *j) {
             char op = '\0';
             if (!ler_opcao("Escolha: ", &op, &eof)) {
                 if (!eof) {
-                    printf(COR_VERMELHO "Opcao invalida. Digite apenas uma letra.\n" COR_RESET);
+                    snprintf(aviso, sizeof(aviso), "Opcao invalida. Digite apenas uma letra.");
+                    aviso_erro = true;
                 }
                 continue;
             }
@@ -372,24 +389,25 @@ void ui_terminal_executar(Jogo *j) {
                     break;
                 case 'D':
                     if (!jogo_double(j)) {
-                        printf(COR_VERMELHO "Double indisponivel nesta jogada.\n" COR_RESET);
+                        snprintf(aviso, sizeof(aviso), "Double indisponivel nesta jogada.");
+                        aviso_erro = true;
                     }
                     break;
                 case 'P':
                     if (!jogo_split(j)) {
-                        printf(COR_VERMELHO "Split indisponivel nesta jogada.\n" COR_RESET);
+                        snprintf(aviso, sizeof(aviso), "Split indisponivel nesta jogada.");
+                        aviso_erro = true;
                     }
                     break;
                 case 'Q':
                     rodando = false;
                     break;
                 default:
-                    printf(COR_VERMELHO "Comando desconhecido. Tente novamente.\n" COR_RESET);
+                    snprintf(aviso, sizeof(aviso), "Comando desconhecido. Tente novamente.");
+                    aviso_erro = true;
                     break;
             }
         } else if (estado == ESTADO_FIM_RODADA) {
-            ui_terminal_desenhar_mesa(j);
-
             if (jogo_saldo(j) <= 0) {
                 printf(COR_VERMELHO "Voce ficou sem saldo! Fim de jogo.\n" COR_RESET);
                 break;
@@ -398,7 +416,8 @@ void ui_terminal_executar(Jogo *j) {
             char op = '\0';
             if (!ler_opcao("Pressione [Enter] para nova rodada ou [Q] para sair: ", &op, &eof)) {
                 if (!eof) {
-                    printf(COR_VERMELHO "Entrada invalida.\n" COR_RESET);
+                    snprintf(aviso, sizeof(aviso), "Entrada invalida.");
+                    aviso_erro = true;
                 }
                 continue;
             }
@@ -408,7 +427,9 @@ void ui_terminal_executar(Jogo *j) {
             } else if (op == '\0' || op == 'N') {
                 jogo_nova_rodada(j);
             } else {
-                printf(COR_VERMELHO "Pressione [Enter] para continuar ou [Q] para sair.\n" COR_RESET);
+                snprintf(aviso, sizeof(aviso),
+                         "Pressione [Enter] para continuar ou [Q] para sair.");
+                aviso_erro = true;
             }
         } else {
             break;
