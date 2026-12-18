@@ -1,9 +1,17 @@
+/**
+ * @file jogo.h
+ * @brief Regras do blackjack. Usa Pilha (shoe e descarte) e Lista (maos).
+ *
+ * Todas as acoes devolvem false quando invalidas para o estado atual, sem
+ * alterar o jogo. As maos sao entregues a UI por copia (jogo_obter_mao_*).
+ */
 #ifndef JOGO_H
 #define JOGO_H
 
 #include <stdbool.h>
 #include "carta.h"
 
+/** Tipo opaco do jogo. */
 typedef struct jogo Jogo;
 
 typedef enum EstadoJogo {
@@ -21,6 +29,7 @@ typedef enum ResultadoMao {
     RESULTADO_EMPATE
 } ResultadoMao;
 
+/** @brief Cria o jogo com N baralhos embaralhados. NULL se parametros invalidos ou sem memoria. */
 Jogo *jogo_criar(int num_baralhos, int saldo_inicial);
 void jogo_destruir(Jogo **j);
 

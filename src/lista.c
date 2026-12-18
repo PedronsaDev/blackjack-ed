@@ -1,4 +1,4 @@
-#include "../include/lista.h"
+#include "lista.h"
 
 #include <stdbool.h>
 #include <stddef.h>
