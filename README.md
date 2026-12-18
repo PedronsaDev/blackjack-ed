@@ -10,13 +10,11 @@ estruturas de dados lineares implementadas do zero (sem bibliotecas prontas):
 
 ## Integrantes
 
-Preencher antes da entrega:
-
-- Integrante 1 - nome - matricula
-- Integrante 2 - nome - matricula
-- Integrante 3 - nome - matricula
-- Integrante 4 - nome - matricula
-- Integrante 5 - nome - matricula
+- Alexandre de Oliveira Barbosa RA 855365
+- Pedro Achilles RA 856687
+- Pedro Viana Parisi RA 858954
+- Rafael Eda RA 858913
+- Samuel Henrique Freire RA 859613
 
 ## Como as estruturas sao usadas
 
